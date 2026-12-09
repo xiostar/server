@@ -81,6 +81,8 @@ sudo -u deploy /srv/server/bin/set-gate -n stundenanker                         
 
 **Nur über die eigene Adresse (`exklusiv`):** Steht zusätzlich `exklusiv` in der Zeile, leitet `/<app>/` auf der IP bzw. Hauptdomain zur geschützten Adresse um. Sonst könnte man das Passwort über den alten Pfad umgehen. Das greift erst, sobald das Passwort gesetzt ist.
 
+**Für Store-Apps (`app`):** Steht zusätzlich `app` in der Zeile, bleibt `/<app>/api/` ohne Zugangspasswort erreichbar. Nötig für Apps aus dem App Store bzw. Google Play, die kein Passwort-Cookie haben; die Daten schützt dann die Anmeldung in der App.
+
 Ohne Passwort erreichbar bleiben App-Beschreibung und Icons (zum Installieren der App) sowie `/<app>/impressum` und `/<app>/datenschutz`.
 
 ## Geheime Einstellungen einer App

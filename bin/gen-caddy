@@ -45,9 +45,11 @@ gate_hash() {
 	sed -n "s/^$var=\([0-9a-f]\{64\}\)\$/\1/p" "$dir/.env" | tail -1
 }
 
-# Optionen einer Zeile lesen: gate | gate=name | exklusiv
+# Optionen einer Zeile lesen: gate | gate=name | exklusiv | app
+#   app: Die Schnittstelle /<app>/api/ bleibt ohne Zugangspasswort erreichbar – für Store-Apps (iOS/Android),
+#        die kein Passwort-Cookie haben. Die Daten schützt dann die Anmeldung der App selbst.
 parse_opts() {
-	gate=0 gname="" exkl=0
+	gate=0 gname="" exkl=0 appok=""
 	local o
 	for o in "$@"; do
 		case "$o" in
@@ -57,6 +59,7 @@ parse_opts() {
 				[[ "$gname" =~ ^[a-z0-9-]+$ ]] || { echo "domains.conf: ungültiger Passwort-Name '$gname' (nur a-z, 0-9, -)" >&2; exit 1; }
 				;;
 			exklusiv) exkl=1 ;;
+			app) appok=1 ;;
 			\#*) break ;;
 			*) echo "domains.conf: unbekannte Option '$o'" >&2; exit 1 ;;
 		esac
@@ -120,7 +123,7 @@ $host {
 	# sonst lässt sich die App nicht installieren) sowie Impressum und Datenschutz.
 	@gesperrt {
 		not header_regexp Cookie "(^|; ?)$cookie=$hash(;|\$)"
-		not path /$name/manifest.webmanifest /$name/icon.svg /$name/icon-192.png /$name/icon-512.png /$name/icon-maskable-512.png /$name/apple-touch-icon.png /$name/impressum /$name/datenschutz
+		not path /$name/manifest.webmanifest /$name/icon.svg /$name/icon-192.png /$name/icon-512.png /$name/icon-maskable-512.png /$name/apple-touch-icon.png /$name/impressum /$name/datenschutz${appok:+ /$name/api/*}
 	}
 	handle @gesperrt {
 		header Cache-Control "no-store"
