@@ -63,22 +63,17 @@ parse_opts() {
 	done
 }
 
-# Apps, die NUR über ihre geschützte Adresse erreichbar sein sollen ("exklusiv"):
-# Unter /<name>/ auf der IP bzw. Hauptdomain wird dann auf diese Adresse umgeleitet,
-# damit niemand das Passwort über den alten Pfad umgehen kann.
+# Jede App mit eigener Adresse ist NUR über diese Adresse (HTTPS) erreichbar:
+# /<name>/ auf der IP bzw. Hauptdomain leitet zur ersten Adresse der App in domains.conf um.
+# So wird kein Passwort unverschlüsselt über http://IP/ geschickt, und niemand umgeht
+# das Zugangspasswort ("gate") über den alten Pfad. ("exklusiv" ist damit Standard.)
 declare -A exclusive=()
 if [[ -f "$dir/domains.conf" ]]; then
 	while read -r host name rest; do
 		[[ -z "$host" || "$host" == \#* || -z "${name:-}" || "$name" == "-" ]] && continue
 		# shellcheck disable=SC2086
 		parse_opts $rest
-		if [[ $exkl == 1 ]]; then
-			if [[ $gate == 1 && -z "$(gate_hash "$gname")" ]]; then
-				echo "Hinweis: $host ist exklusiv, aber noch ohne Passwort – /$name/ bleibt vorerst offen." >&2
-			else
-				exclusive[$name]="$host"
-			fi
-		fi
+		[[ -n "${exclusive[$name]:-}" ]] || exclusive[$name]="$host"
 	done <"$dir/domains.conf"
 fi
 

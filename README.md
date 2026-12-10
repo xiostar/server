@@ -59,7 +59,7 @@ Beispiel: `oche-legacy.casiotc.eu` führt direkt zu Dart-Karriere.
 2. In [`domains.conf`](domains.conf) eine Zeile ergänzen: `adresse  app-name` und pushen.
 3. Innerhalb einer Minute richtet der Server die Adresse ein, Caddy holt das HTTPS-Zertifikat selbst.
 
-Die bisherige Adresse `/<name>/` funktioniert weiterhin. Steht statt des App-Namens ein `-`, zeigt die Adresse nur eine leere Seite (z. B. für die Hauptdomain).
+Die bisherige Adresse `/<name>/` auf der IP bzw. Hauptdomain leitet dann automatisch zur eigenen Adresse um. So läuft alles nur noch verschlüsselt (HTTPS), und das Zugangspasswort lässt sich nicht über den alten Pfad umgehen. Steht statt des App-Namens ein `-`, zeigt die Adresse nur eine leere Seite (z. B. für die Hauptdomain).
 
 ### Zugangspasswort (einmal eingeben, dann ein Jahr Ruhe)
 
@@ -79,7 +79,9 @@ sudo -u deploy /srv/server/bin/set-gate -n stundenanker 'anderes langes passwort
 sudo -u deploy /srv/server/bin/set-gate -n stundenanker                             # ausschalten
 ```
 
-**Nur über die eigene Adresse (`exklusiv`):** Steht zusätzlich `exklusiv` in der Zeile, leitet `/<app>/` auf der IP bzw. Hauptdomain zur geschützten Adresse um. Sonst könnte man das Passwort über den alten Pfad umgehen. Das greift erst, sobald das Passwort gesetzt ist.
+Das Wort `exklusiv` hinter einer Zeile ist veraltet: Jede App mit eigener Adresse ist inzwischen nur noch darüber erreichbar. Es darf stehen bleiben.
+
+Das Zugangspasswort hat keine Bremse gegen Durchprobieren. Nimm deshalb ein langes Passwort, z. B. vier zufällige Wörter.
 
 Ohne Passwort erreichbar bleiben App-Beschreibung und Icons (zum Installieren der App) sowie `/<app>/impressum` und `/<app>/datenschutz`.
 
