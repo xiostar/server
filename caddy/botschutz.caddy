@@ -1,0 +1,45 @@
+# Bot-Schutz für alle Adressen (wird in jeden Site-Block importiert: "import botschutz").
+#
+# Stufe 1:
+#  - robots.txt und X-Robots-Tag: Suchmaschinen und KI-Sammler sollen nichts aufnehmen
+#  - bekannte Bots (KI-Crawler, SEO-Tools, Schwachstellen-Scanner) bekommen 403
+#  - typische Angriffs-Adressen (/wp-admin, /.env, *.php, …) bekommen 404 – keine App nutzt sie
+# Stufe 2:
+#  - nur diese abgewiesenen Anfragen landen in /srv/server/logs/blocked.log (normale Besucher nicht)
+#  - fail2ban liest die Datei und sperrt hartnäckige Absender für einen Tag (eingerichtet von setup.sh)
+#
+# Bewusst NICHT gesperrt: curl, Python & Co. (eigene Programme für die Oink-API) sowie
+# Link-Vorschauen von WhatsApp, Telegram usw.
+
+(botschutz) {
+	@robots path /robots.txt
+	@scan path_regexp scan (?i)(\.(php\d?|asp|aspx|jsp|cgi)$|/\.(env|git|svn|hg|aws|ssh|docker|vscode|idea|DS_Store)|/wp-(admin|login|content|includes|config|json)|/xmlrpc|/phpmyadmin|/pma/|/adminer|/cgi-bin/|/vendor/phpunit|/actuator|/server-status|/boaform|/HNAP1|/owa/|/autodiscover|/ecp/|/solr/|/druid/|/telescope|/_profiler|/sftp-config|/(backup|dump|db|database|site)\.(sql|zip|tar|gz|tgz|rar|7z)$)
+	@bot header_regexp bot User-Agent (?i)(GPTBot|ChatGPT-User|OAI-SearchBot|ClaudeBot|Claude-Web|Claude-SearchBot|Claude-User|anthropic-ai|CCBot|Bytespider|Amazonbot|PerplexityBot|Perplexity-User|meta-externalagent|meta-externalfetcher|FacebookBot|Diffbot|ImagesiftBot|Omgili|cohere-ai|Timpibot|YouBot|AI2Bot|Ai2Bot|PanguBot|Kangaroo|Scrapy|AhrefsBot|SemrushBot|MJ12bot|DotBot|BLEXBot|PetalBot|DataForSeoBot|serpstatbot|Barkrowler|SeznamBot|MegaIndex|zgrab|masscan|nmap|sqlmap|nikto|Nuclei|Nessus|OpenVAS|WPScan|CensysInspect|Expanse|l9explore|l9tcpid|InternetMeasurement|ModatScanner|fasthttp|libredtail)
+
+	header X-Robots-Tag "noindex, nofollow, noarchive"
+
+	# Diese Reihenfolge zählt (respond steht dank "order" im Caddyfile vor allen anderen Regeln)
+	header @robots Content-Type "text/plain; charset=utf-8"
+	respond @robots <<TXT
+		User-agent: *
+		Disallow: /
+		TXT 200
+	respond @scan 404
+	respond @bot 403
+
+	# Nur abgewiesene Anfragen protokollieren (für fail2ban), keine normalen Besucher
+	log {
+		output file /var/log/caddy/blocked.log {
+			roll_size 10MiB
+			roll_keep 3
+		}
+		format json {
+			time_format iso8601
+		}
+	}
+	@normal {
+		not path_regexp (?i)(\.(php\d?|asp|aspx|jsp|cgi)$|/\.(env|git|svn|hg|aws|ssh|docker|vscode|idea|DS_Store)|/wp-(admin|login|content|includes|config|json)|/xmlrpc|/phpmyadmin|/pma/|/adminer|/cgi-bin/|/vendor/phpunit|/actuator|/server-status|/boaform|/HNAP1|/owa/|/autodiscover|/ecp/|/solr/|/druid/|/telescope|/_profiler|/sftp-config|/(backup|dump|db|database|site)\.(sql|zip|tar|gz|tgz|rar|7z)$)
+		not header_regexp User-Agent (?i)(GPTBot|ChatGPT-User|OAI-SearchBot|ClaudeBot|Claude-Web|Claude-SearchBot|Claude-User|anthropic-ai|CCBot|Bytespider|Amazonbot|PerplexityBot|Perplexity-User|meta-externalagent|meta-externalfetcher|FacebookBot|Diffbot|ImagesiftBot|Omgili|cohere-ai|Timpibot|YouBot|AI2Bot|Ai2Bot|PanguBot|Kangaroo|Scrapy|AhrefsBot|SemrushBot|MJ12bot|DotBot|BLEXBot|PetalBot|DataForSeoBot|serpstatbot|Barkrowler|SeznamBot|MegaIndex|zgrab|masscan|nmap|sqlmap|nikto|Nuclei|Nessus|OpenVAS|WPScan|CensysInspect|Expanse|l9explore|l9tcpid|InternetMeasurement|ModatScanner|fasthttp|libredtail)
+	}
+	log_skip @normal
+}

@@ -118,9 +118,28 @@ fi
 # ---------------------------------------------------------------- Caddy starten
 say "Reverse-Proxy (Caddy, automatisches HTTPS) starten"
 docker network inspect web >/dev/null 2>&1 || docker network create web
+# Hier schreibt Caddy abgewiesene Bot-Anfragen hin (liest fail2ban, siehe unten)
+install -d -m 755 /srv/server/logs
+touch /srv/server/logs/blocked.log
 as_deploy /srv/server/bin/gen-caddy
 (cd /srv/server && as_deploy docker compose up -d --remove-orphans)
 docker exec caddy caddy reload --config /etc/caddy/Caddyfile >/dev/null 2>&1 || true
+
+# ---------------------------------------------------------------- Bot-Sperre (fail2ban)
+say "Bot-Sperre einrichten: wer wiederholt Angriffs-Adressen abklopft, wird einen Tag ausgesperrt"
+install -m 644 /srv/server/fail2ban/filter-caddy-bots.conf /etc/fail2ban/filter.d/caddy-bots.conf
+install -m 644 /srv/server/fail2ban/jail-caddy-bots.conf /etc/fail2ban/jail.d/caddy-bots.conf
+# fail2ban erst nach Docker starten (die Sperre hängt an Dockers Firewall-Kette DOCKER-USER)
+mkdir -p /etc/systemd/system/fail2ban.service.d
+printf '[Unit]\nAfter=docker.service\n' >/etc/systemd/system/fail2ban.service.d/nach-docker.conf
+systemctl daemon-reload
+systemctl enable fail2ban >/dev/null 2>&1
+if fail2ban-client -t >/dev/null 2>&1; then
+	systemctl restart fail2ban
+else
+	echo "WARNUNG: fail2ban-Konfiguration fehlerhaft – Bot-Sperre bleibt aus:" >&2
+	fail2ban-client -t >&2 || true
+fi
 
 # ---------------------------------------------------------------- Automatische Updates
 say "Automatische Updates einrichten (jede Minute nach neuen Commits schauen)"

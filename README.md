@@ -94,6 +94,25 @@ echo 'INVITE_CODE=MEINCODE' | sudo -u deploy tee /srv/apps/dart-karriere/.env
 sudo -u deploy /srv/server/bin/deploy dart-karriere
 ```
 
+## Bot-Schutz
+
+Für alle Adressen gilt automatisch (Datei [`caddy/botschutz.caddy`](caddy/botschutz.caddy)):
+
+- **robots.txt** und `X-Robots-Tag: noindex`: Suchmaschinen und KI-Sammler sollen nichts aufnehmen.
+- **Bekannte Bots** (KI-Crawler, SEO-Tools, Schwachstellen-Scanner) bekommen `403`.
+- **Angriffs-Adressen** wie `/wp-admin`, `/.env` oder `*.php` bekommen `404`, keine App nutzt sie.
+- Nur diese abgewiesenen Anfragen stehen in `/srv/server/logs/blocked.log`. **fail2ban** sperrt Absender, die in einer Stunde 3-mal abgewiesen wurden, für einen Tag komplett von den Web-Apps aus. SSH ist davon nicht betroffen.
+
+Bewusst nicht gesperrt sind `curl`, Python & Co. (eigene Programme, z. B. für die Oink-API) und Link-Vorschauen von WhatsApp, Telegram usw.
+
+```bash
+sudo fail2ban-client status caddy-bots                      # Wer ist gerade gesperrt?
+sudo fail2ban-client set caddy-bots unbanip 1.2.3.4         # Adresse wieder freigeben
+sudo tail -f /srv/server/logs/blocked.log                   # Abgewiesene Anfragen live
+```
+
+Die fail2ban-Sperre richtet `setup.sh` ein (einmal erneut ausführen genügt).
+
 ## Nützliche Befehle auf dem Server
 
 ```bash

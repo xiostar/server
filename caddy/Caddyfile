@@ -7,10 +7,19 @@
 # der Pfad wird NICHT abgeschnitten (im Container steht BASE_PATH=/<name> bereit),
 # und die App lauscht im Container auf Port 8080.
 
+{
+	# Bot-Schutz: Antworten von "respond" (robots.txt, Sperren) kommen vor allen anderen Regeln
+	order respond before redir
+}
+
+# Bot-Schutz (Snippet "botschutz", wird in jeden Site-Block importiert)
+import botschutz.caddy
+
 # Eigene Adressen einzelner Apps (aus domains.conf), jeweils mit eigenem HTTPS-Zertifikat
 import hosts.caddy
 
 {$DOMAIN::80} {
+	import botschutz
 	encode zstd gzip
 
 	import apps.caddy

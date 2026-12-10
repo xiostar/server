@@ -11,6 +11,8 @@ services:
     volumes:
       # Ordner statt Einzeldatei mounten, damit git-Updates im Container ankommen
       - ./caddy:/etc/caddy:ro
+      # Abgewiesene Bot-Anfragen (für fail2ban), siehe caddy/botschutz.caddy
+      - ./logs:/var/log/caddy
       - caddy_data:/data
       - caddy_config:/config
     networks:

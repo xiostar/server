@@ -88,6 +88,7 @@ fi
 				cat <<EOF
 
 $host {
+	import botschutz
 	header Content-Type "text/html; charset=utf-8"
 	respond "<!doctype html><title></title>" 200
 }
@@ -110,6 +111,7 @@ EOF
 					cat <<EOF
 
 $host {
+	import botschutz
 	encode zstd gzip
 	# Ohne Passwort erreichbar: App-Beschreibung und Icons (Browser laden sie ohne Cookie,
 	# sonst lässt sich die App nicht installieren) sowie Impressum und Datenschutz.
@@ -141,6 +143,7 @@ EOF
 			cat <<EOF
 
 $host {
+	import botschutz
 	encode zstd gzip
 	redir / /$name/
 	redir /$name /$name/
