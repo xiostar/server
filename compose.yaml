@@ -17,6 +17,12 @@ services:
       - caddy_config:/config
     networks:
       - web
+    # Protokolle begrenzen (Datenschutz: Fehlermeldungen können IP-Adressen enthalten): höchstens 3 × 10 MB
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
 
 volumes:
   caddy_data:

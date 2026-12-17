@@ -32,6 +32,8 @@
 		output file /var/log/caddy/blocked.log {
 			roll_size 10MiB
 			roll_keep 3
+			# Datenschutz: alte Protokolldateien (mit IP-Adressen abgewiesener Bots) nach 7 Tagen löschen
+			roll_keep_for 168h
 		}
 		format json {
 			time_format iso8601
