@@ -46,6 +46,13 @@ Sonst ist nichts nötig. Wie eine App aufgebaut sein muss, zeigt der Ordner [`ap
 
 Dauerhafte Daten (z.B. eine SQLite-Datenbank) gehören nach `/data` im Container. Auf dem Server liegen sie unter `/srv/data/<name>` und überleben jedes Update.
 
+## App entfernen
+
+1. Die Zeile aus [`apps.conf`](apps.conf) löschen und den Namen in [`removed-apps.conf`](removed-apps.conf) eintragen.
+2. Pushen. Innerhalb einer Minute stoppt der Server den Container und löscht den Programmordner `/srv/apps/<name>`.
+
+Die Daten unter `/srv/data/<name>` bleiben stehen. Wer sie auch loswerden will, löscht sie von Hand: `sudo rm -rf /srv/data/<name>`.
+
 ## Domain aktivieren (HTTPS)
 
 1. Beim Domain-Anbieter einen **A-Record** anlegen: Name `@`, Wert = IP des Servers.
