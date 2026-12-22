@@ -51,7 +51,7 @@ Dauerhafte Daten (z.B. eine SQLite-Datenbank) gehören nach `/data` im Container
 1. Die Zeile aus [`apps.conf`](apps.conf) löschen und den Namen in [`removed-apps.conf`](removed-apps.conf) eintragen.
 2. Pushen. Innerhalb einer Minute stoppt der Server den Container und löscht den Programmordner `/srv/apps/<name>`.
 
-Die Daten unter `/srv/data/<name>` bleiben stehen. Wer sie auch loswerden will, löscht sie von Hand: `sudo rm -rf /srv/data/<name>`.
+Die Daten unter `/srv/data/<name>` bleiben stehen. Sollen sie auch weg, hinter den Namen den Zusatz `daten` schreiben (`name  daten`). Dann löscht der Server auch `/srv/data/<name>`, endgültig.
 
 ## Domain aktivieren (HTTPS)
 
